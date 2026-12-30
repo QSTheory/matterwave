@@ -172,6 +172,8 @@ def expectation_value(psi: fa.Array, op: fa.Array):
         The wave function.
     op : fa.Array
         The diagonal operator.
+        It may have fewer dimensions than the wave function.
+        Dimensions not present in ``op`` keep their space and are still integrated over.
 
     Returns
     -------
@@ -179,7 +181,7 @@ def expectation_value(psi: fa.Array, op: fa.Array):
         The expectation value of the given diagonal operator as a scalar array of the used Array API implementation.
         If ``xp.sum`` returns a Python float this would be a Python float.
     """
-    psi_in_op_space = psi.into_space(op.spaces)
+    psi_in_op_space = psi.into_space({dim.name: space for dim, space in zip(op.dims, op.spaces, strict=True)})
     # We can move the operator out of the scalar product because it is diagonal.
     # This way we can use the more efficient computation of psi_abs_sq.
     psi_abs_sq: fa.Array = fa.abs(psi_in_op_space)**2 # type: ignore
